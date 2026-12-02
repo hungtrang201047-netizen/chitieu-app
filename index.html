@@ -426,6 +426,7 @@ function pageCaiDat(){
   return '<div class="card"><h2>Sao lưu & khôi phục</h2><p class="note">Dữ liệu nằm trong trình duyệt của thiết bị này. Hãy sao lưu JSON định kỳ để phòng mất máy hoặc bị xoá dữ liệu trình duyệt. Muốn laptop và iPhone tự khớp nhau, dùng mục Đồng bộ qua GitHub bên dưới.</p>'
    +'<div class="actions"><button class="btn pri" data-act="backup-json">⬇️ Sao lưu (JSON)</button><button class="btn" data-act="restore-json">⬆️ Khôi phục từ tệp</button><input type="file" id="restorefile" accept=".json,application/json" class="hidden"></div>'
    +'<p class="note">Lần sao lưu gần nhất: <b>'+(lb?new Date(lb).toLocaleString('vi-VN'):'chưa có')+'</b> · '+db.transactions.length+' giao dịch · '+db.categories.length+' danh mục · ~'+size+' KB</p></div>'
+   +'<div class="card"><h2>☁️ Sao lưu mã hoá lên Google Drive</h2><p class="note">Tạo tệp sao lưu <b>mã hoá bằng mật khẩu</b> rồi lưu vào Google Drive. Khôi phục: chọn lại tệp đó từ Drive, app tự giải mã.</p><ol class="note" style="padding-left:18px;margin:6px 0"><li><b>Sao lưu:</b> bấm nút bên dưới → trên iPhone chọn <b>Drive</b> trong bảng Chia sẻ (cần cài app Google Drive); trên laptop tệp được tải về, thầy kéo vào Drive.</li><li><b>Khôi phục:</b> bấm “Khôi phục từ Drive” → chọn tệp <code>smart-expense-ma-hoa-….json</code> (iPhone: Duyệt → Drive) → nhập mật khẩu.</li></ol><div class="actions"><button class="btn pri" data-act="backup-enc">☁️ Sao lưu mã hoá → Drive</button><button class="btn" data-act="restore-json">⬇️ Khôi phục từ Drive</button></div></div>'
    +syncCardHtml()
    +'<div class="card"><h2>Gộp thủ công bằng tệp (dự phòng)</h2><p class="note">Gộp dữ liệu từ tệp sao lưu của thiết bị kia: giao dịch mới được thêm, giao dịch nào sửa sau cùng thì thắng, giao dịch đã xoá ở một máy sẽ xoá ở máy còn lại. Dữ liệu của máy này không bị ghi đè.</p><ol class="note" style="padding-left:18px;margin:6px 0"><li>Máy A: Sao lưu (JSON), gửi tệp sang máy B (AirDrop, iCloud Drive, Zalo…).</li><li>Máy B: bấm “Gộp từ tệp” và chọn tệp đó. Muốn máy A cập nhật theo, sao lưu ở máy B rồi gộp ngược về máy A.</li></ol><div class="actions"><button class="btn pri" data-act="merge-json">🔀 Gộp từ tệp</button><input type="file" id="mergefile" accept=".json,application/json" class="hidden">'+(hasPrev()?'<button class="btn" data-act="undo-last">↩️ Hoàn tác lần gộp/khôi phục gần nhất</button>':'')+'</div><p class="note">Lần gộp gần nhất: <b>'+(db.settings.lastSync?new Date(db.settings.lastSync).toLocaleString('vi-VN'):'chưa có')+'</b></p></div>'
    +'<div class="card"><h2>Xuất dữ liệu</h2><div class="actions"><button class="btn pri" data-act="export-xlsx" data-scope="month">Excel (.xlsx) – '+esc(monthLabel(ui.month))+'</button><button class="btn pri" data-act="export-xlsx" data-scope="all">Excel (.xlsx) – tất cả</button></div><div class="actions"><button class="btn" data-act="export-csv" data-scope="month">CSV – tháng đang chọn</button><button class="btn" data-act="export-csv" data-scope="all">CSV – tất cả</button></div><p class="note">Tệp Excel gồm 3 trang tính: Giao dịch, Theo danh mục, Theo tháng.</p></div>'
@@ -509,6 +510,41 @@ function backupJson(){
   var payload={app:'smart-expense',exportedAt:db.settings.lastBackup,version:1,data:db};
   download('smart-expense-sao-luu-'+todayStr()+'.json',JSON.stringify(payload,null,1),'application/json');
   toast('Đã tạo tệp sao lưu');render();
+}
+async function encBackup(){
+  var c=syncCfg(),pass=null;
+  if(c&&confirm('Dùng mật khẩu mã hoá của đồng bộ GitHub cho tệp sao lưu này?\n(Bấm Huỷ để nhập mật khẩu khác)'))pass=c.pass;
+  if(!pass){
+    pass=prompt('Nhập mật khẩu mã hoá cho tệp sao lưu (tối thiểu 8 ký tự). Hãy nhớ kỹ: mất mật khẩu thì không mở lại được.');
+    if(pass===null)return;
+    if(pass.length<8){toast('Mật khẩu tối thiểu 8 ký tự.');return}
+  }
+  try{
+    var text=await encryptDb(db,pass),name='smart-expense-ma-hoa-'+todayStr()+'.json';
+    db.settings.lastBackup=new Date().toISOString();save();render();
+    var file=null;try{file=new File([text],name,{type:'application/json'})}catch(_){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:name});toast('Đã mở bảng Chia sẻ: chọn Drive để lưu.');return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+    download(name,text,'application/json');toast('Đã tải tệp mã hoá. Hãy kéo tệp vào Google Drive.');
+  }catch(e){toast(syncMsg(e))}
+}
+/* Nếu tệp là bản sao lưu mã hoá thì giải mã (thử mật khẩu đồng bộ trước, rồi hỏi); trả về văn bản JSON thường, hoặc null nếu huỷ. */
+async function backupTextFrom(text){
+  var env;try{env=JSON.parse(text)}catch(e){return text}
+  if(!(env&&env.app==='smart-expense-sync'))return text;
+  var c=syncCfg(),d=null;
+  try{
+    if(c){try{d=await decryptDb(text,c.pass)}catch(e){if(!e||e.message!=='BADPASS')throw e}}
+    for(var i=0;i<3&&!d;i++){
+      var p=prompt(i?'Sai mật khẩu. Nhập lại mật khẩu của tệp sao lưu:':'Tệp này đã mã hoá. Nhập mật khẩu của tệp sao lưu:');
+      if(p===null)return null;
+      try{d=await decryptDb(text,p)}catch(e){if(!e||e.message!=='BADPASS')throw e}
+    }
+  }catch(e){toast(syncMsg(e));return null}
+  if(!d){toast('Sai mật khẩu.');return null}
+  return JSON.stringify(plainOf(d));
 }
 function restoreFrom(text){
   var o;try{o=JSON.parse(text)}catch(e){toast('Tệp không đọc được (không phải JSON).');return}
@@ -888,6 +924,7 @@ document.addEventListener('click',function(e){
       db.budgets[ui.month]={total:prev.total,cats:JSON.parse(JSON.stringify(prev.cats)),stamp:{t:nowT,c:stc}};
       save();render();toast('Đã chép ngân sách từ '+monthLabel(shiftMonth(ui.month,-1)));break;
     case 'backup-json':backupJson();break;
+    case 'backup-enc':encBackup();break;
     case 'restore-json':document.getElementById('restorefile').click();break;
     case 'export-csv':
       var all=el.getAttribute('data-scope')==='all',list=all?db.transactions:monthTx(ui.month);
@@ -926,7 +963,7 @@ document.addEventListener('change',function(e){
   var el=e.target,b=el.getAttribute&&el.getAttribute('data-bind');
   if(el.id==='restorefile'||el.id==='mergefile'){
     var f=el.files&&el.files[0];if(!f)return;var merging=el.id==='mergefile';
-    var r=new FileReader();r.onload=function(){if(merging)mergeFrom(String(r.result));else restoreFrom(String(r.result))};r.readAsText(f);el.value='';return;
+    var r=new FileReader();r.onload=async function(){var t=await backupTextFrom(String(r.result));if(t==null)return;if(merging)mergeFrom(t);else restoreFrom(t)};r.readAsText(f);el.value='';return;
   }
   if(el.id==='f-cat'){var row=document.getElementById('newcatrow');if(row)row.classList.toggle('hidden',el.value!=='__new__');return}
   if(!b)return;
@@ -972,7 +1009,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 if(syncCfg())setTimeout(function(){syncNow(false)},800);
 window.addEventListener('online',function(){if(syncCfg())syncNow(false)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&syncCfg()&&(!syncState.at||Date.now()-syncState.at>30000))syncNow(false)});
-window.SE={syncNow:syncNow,syncCfg:syncCfg,scheduleSync:scheduleSync,encryptDb:encryptDb,decryptDb:decryptDb,syncState:syncState,syncMsg:syncMsg,dataSig:dataSig,mergeDb:mergeDb,buildXlsx:buildXlsx,mergeFrom:mergeFrom,status:status,totals:totals,budgetOf:budgetOf,sanitize:sanitize,toCsv:toCsv,shiftMonth:shiftMonth,validDate:validDate,monthAgg:monthAgg,fmt:fmt,
+window.SE={encBackup:encBackup,backupTextFrom:backupTextFrom,plainOf:plainOf,syncNow:syncNow,syncCfg:syncCfg,scheduleSync:scheduleSync,encryptDb:encryptDb,decryptDb:decryptDb,syncState:syncState,syncMsg:syncMsg,dataSig:dataSig,mergeDb:mergeDb,buildXlsx:buildXlsx,mergeFrom:mergeFrom,status:status,totals:totals,budgetOf:budgetOf,sanitize:sanitize,toCsv:toCsv,shiftMonth:shiftMonth,validDate:validDate,monthAgg:monthAgg,fmt:fmt,
   get db(){return db},set db(v){db=v},ui:ui,render:render,filteredTx:filteredTx,KEY:KEY};
 </script>
 </body>
