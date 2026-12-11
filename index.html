@@ -6,7 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chi tiêu">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#157083">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Smart Expense – Quản lý chi tiêu cá nhân</title>
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--tx:#0f172a;--mut:#64748b;--line:#e2e8f0;--pri:#2563eb;--pri-tx:#fff;--soft:#eef2ff;
@@ -77,7 +82,7 @@ th:first-child,td:first-child{text-align:left}
 .modalbg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal{background:var(--card);width:100%;max-width:520px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.modalbg{align-items:center}.modal{border-radius:18px}}
-.fld{margin-bottom:11px}#syncform.hascode .cx{display:none}#syncerr{margin:6px 0 10px;font-weight:600}.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.fld{margin-bottom:11px}.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
 .seg button{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
 .seg button.on.chi{background:var(--overbg);color:var(--over);border-color:var(--over)}
@@ -426,7 +431,6 @@ function pageCaiDat(){
   return '<div class="card"><h2>Sao lưu & khôi phục</h2><p class="note">Dữ liệu nằm trong trình duyệt của thiết bị này. Hãy sao lưu JSON định kỳ để phòng mất máy hoặc bị xoá dữ liệu trình duyệt. Muốn laptop và iPhone tự khớp nhau, dùng mục Đồng bộ qua GitHub bên dưới.</p>'
    +'<div class="actions"><button class="btn pri" data-act="backup-json">⬇️ Sao lưu (JSON)</button><button class="btn" data-act="restore-json">⬆️ Khôi phục từ tệp</button><input type="file" id="restorefile" accept=".json,application/json" class="hidden"></div>'
    +'<p class="note">Lần sao lưu gần nhất: <b>'+(lb?new Date(lb).toLocaleString('vi-VN'):'chưa có')+'</b> · '+db.transactions.length+' giao dịch · '+db.categories.length+' danh mục · ~'+size+' KB</p></div>'
-   +'<div class="card"><h2>☁️ Sao lưu mã hoá lên Google Drive</h2><p class="note">Tạo tệp sao lưu <b>mã hoá bằng mật khẩu</b> rồi lưu vào Google Drive. Khôi phục: chọn lại tệp đó từ Drive, app tự giải mã.</p><ol class="note" style="padding-left:18px;margin:6px 0"><li><b>Sao lưu:</b> bấm nút bên dưới → trên iPhone chọn <b>Drive</b> trong bảng Chia sẻ (cần cài app Google Drive); trên laptop tệp được tải về, thầy kéo vào Drive.</li><li><b>Khôi phục:</b> bấm “Khôi phục từ Drive” → chọn tệp <code>smart-expense-ma-hoa-….json</code> (iPhone: Duyệt → Drive) → nhập mật khẩu.</li></ol><div class="actions"><button class="btn pri" data-act="backup-enc">☁️ Sao lưu mã hoá → Drive</button><button class="btn" data-act="restore-json">⬇️ Khôi phục từ Drive</button></div></div>'
    +syncCardHtml()
    +'<div class="card"><h2>Gộp thủ công bằng tệp (dự phòng)</h2><p class="note">Gộp dữ liệu từ tệp sao lưu của thiết bị kia: giao dịch mới được thêm, giao dịch nào sửa sau cùng thì thắng, giao dịch đã xoá ở một máy sẽ xoá ở máy còn lại. Dữ liệu của máy này không bị ghi đè.</p><ol class="note" style="padding-left:18px;margin:6px 0"><li>Máy A: Sao lưu (JSON), gửi tệp sang máy B (AirDrop, iCloud Drive, Zalo…).</li><li>Máy B: bấm “Gộp từ tệp” và chọn tệp đó. Muốn máy A cập nhật theo, sao lưu ở máy B rồi gộp ngược về máy A.</li></ol><div class="actions"><button class="btn pri" data-act="merge-json">🔀 Gộp từ tệp</button><input type="file" id="mergefile" accept=".json,application/json" class="hidden">'+(hasPrev()?'<button class="btn" data-act="undo-last">↩️ Hoàn tác lần gộp/khôi phục gần nhất</button>':'')+'</div><p class="note">Lần gộp gần nhất: <b>'+(db.settings.lastSync?new Date(db.settings.lastSync).toLocaleString('vi-VN'):'chưa có')+'</b></p></div>'
    +'<div class="card"><h2>Xuất dữ liệu</h2><div class="actions"><button class="btn pri" data-act="export-xlsx" data-scope="month">Excel (.xlsx) – '+esc(monthLabel(ui.month))+'</button><button class="btn pri" data-act="export-xlsx" data-scope="all">Excel (.xlsx) – tất cả</button></div><div class="actions"><button class="btn" data-act="export-csv" data-scope="month">CSV – tháng đang chọn</button><button class="btn" data-act="export-csv" data-scope="all">CSV – tất cả</button></div><p class="note">Tệp Excel gồm 3 trang tính: Giao dịch, Theo danh mục, Theo tháng.</p></div>'
@@ -510,41 +514,6 @@ function backupJson(){
   var payload={app:'smart-expense',exportedAt:db.settings.lastBackup,version:1,data:db};
   download('smart-expense-sao-luu-'+todayStr()+'.json',JSON.stringify(payload,null,1),'application/json');
   toast('Đã tạo tệp sao lưu');render();
-}
-async function encBackup(){
-  var c=syncCfg(),pass=null;
-  if(c&&confirm('Dùng mật khẩu mã hoá của đồng bộ GitHub cho tệp sao lưu này?\n(Bấm Huỷ để nhập mật khẩu khác)'))pass=c.pass;
-  if(!pass){
-    pass=prompt('Nhập mật khẩu mã hoá cho tệp sao lưu (tối thiểu 8 ký tự). Hãy nhớ kỹ: mất mật khẩu thì không mở lại được.');
-    if(pass===null)return;
-    if(pass.length<8){toast('Mật khẩu tối thiểu 8 ký tự.');return}
-  }
-  try{
-    var text=await encryptDb(db,pass),name='smart-expense-ma-hoa-'+todayStr()+'.json';
-    db.settings.lastBackup=new Date().toISOString();save();render();
-    var file=null;try{file=new File([text],name,{type:'application/json'})}catch(_){}
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:name});toast('Đã mở bảng Chia sẻ: chọn Drive để lưu.');return}
-      catch(e){if(e&&e.name==='AbortError')return}
-    }
-    download(name,text,'application/json');toast('Đã tải tệp mã hoá. Hãy kéo tệp vào Google Drive.');
-  }catch(e){toast(syncMsg(e))}
-}
-/* Nếu tệp là bản sao lưu mã hoá thì giải mã (thử mật khẩu đồng bộ trước, rồi hỏi); trả về văn bản JSON thường, hoặc null nếu huỷ. */
-async function backupTextFrom(text){
-  var env;try{env=JSON.parse(text)}catch(e){return text}
-  if(!(env&&env.app==='smart-expense-sync'))return text;
-  var c=syncCfg(),d=null;
-  try{
-    if(c){try{d=await decryptDb(text,c.pass)}catch(e){if(!e||e.message!=='BADPASS')throw e}}
-    for(var i=0;i<3&&!d;i++){
-      var p=prompt(i?'Sai mật khẩu. Nhập lại mật khẩu của tệp sao lưu:':'Tệp này đã mã hoá. Nhập mật khẩu của tệp sao lưu:');
-      if(p===null)return null;
-      try{d=await decryptDb(text,p)}catch(e){if(!e||e.message!=='BADPASS')throw e}
-    }
-  }catch(e){toast(syncMsg(e));return null}
-  if(!d){toast('Sai mật khẩu.');return null}
-  return JSON.stringify(plainOf(d));
 }
 function restoreFrom(text){
   var o;try{o=JSON.parse(text)}catch(e){toast('Tệp không đọc được (không phải JSON).');return}
@@ -800,30 +769,6 @@ async function ghPut(c,text,sha){
   if(r.status===403||r.status===404)throw new Error('NOWRITE');
   throw new Error('HTTP'+r.status);
 }
-/* Mã kết nối: owner + repo + token, mã hoá bằng mật khẩu mã hoá của thầy. Dán sang máy khác + nhập mật khẩu là tự điền. */
-var APP_VER='06/12/2026 · bản 2';
-async function makeConnCode(){
-  var c=syncCfg();if(!c)throw new Error('NOCFG');
-  needCrypto();
-  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-  var key=await deriveKey(c.pass,salt,PBKDF_ITER);
-  var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify({owner:c.owner,repo:c.repo,token:c.token}))));
-  return 'SE1.'+btoa(JSON.stringify({iter:PBKDF_ITER,salt:b64e(salt),iv:b64e(iv),data:b64e(ct)}));
-}
-async function readConnCode(code,pass){
-  needCrypto();
-  var t=String(code||'').replace(/\s+/g,'');
-  if(t.indexOf('MV1.')===0)throw new Error('WRONGAPP');
-  if(t.indexOf('SE1.')!==0)throw new Error('BADCODE');
-  var env;try{env=JSON.parse(atob(t.slice(4)))}catch(e){throw new Error('BADCODE')}
-  if(!env||typeof env.salt!=='string'||typeof env.iv!=='string'||typeof env.data!=='string'||!(Number(env.iter)>=100000&&Number(env.iter)<=2000000))throw new Error('BADCODE');
-  if(!pass)throw new Error('NOPASS');
-  var plain;
-  try{var key=await deriveKey(pass,b64d(env.salt),Number(env.iter));plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},key,b64d(env.data))}catch(e){throw new Error('BADPASS')}
-  var o;try{o=JSON.parse(new TextDecoder().decode(plain))}catch(e){throw new Error('BADCODE')}
-  if(!o||!/^[A-Za-z0-9-]{1,39}$/.test(o.owner||'')||!/^[A-Za-z0-9_.-]{1,100}$/.test(o.repo||'')||typeof o.token!=='string'||!o.token)throw new Error('BADCODE');
-  return {owner:o.owner,repo:o.repo,token:o.token};
-}
 function syncMsg(e){
   var m=e&&e.message;
   var T={AUTH:'Token sai hoặc đã hết hạn. Hãy tạo token mới.',
@@ -834,10 +779,6 @@ function syncMsg(e){
     BADFILE:'Tệp trên GitHub không phải dữ liệu Smart Expense.',
     TOOBIG:'Tệp dữ liệu trên GitHub quá lớn (trên 1 MB).',
     CONFLICT:'Hai máy ghi cùng lúc, hãy bấm Đồng bộ lại.',
-    WRONGAPP:'Đây là mã của MyVault (két mật khẩu), không dùng cho Smart Expense. Hãy mở Smart Expense trên iPhone → Cài đặt → Sao chép mã kết nối (mã bắt đầu bằng SE1.).',
-    BADCODE:'Mã kết nối không đúng hoặc bị thiếu/hỏng. Hãy sao chép lại đủ cả mã từ máy đã kết nối.',
-    NOPASS:'Cần nhập mật khẩu mã hoá để mở mã kết nối.',
-    NOCFG:'Máy này chưa kết nối GitHub nên chưa có mã.',
     NOCRYPTO:'Trình duyệt không bật mã hoá ở chế độ này. Hãy mở app bằng địa chỉ https (GitHub Pages).'};
   if(T[m])return T[m];
   if(e&&e.name==='TypeError')return 'Không kết nối được tới GitHub (mất mạng hoặc bị chặn).';
@@ -885,21 +826,14 @@ async function syncNow(manual){
   }catch(e){setSync('err',syncMsg(e));if(manual)toast(syncMsg(e))}
   finally{syncState.busy=false;if(syncState.again){syncState.again=false;scheduleSync(1500)}}
 }
-function formErr(f,m){var e=f.querySelector('#syncerr');if(e)e.textContent=m||'';if(m)toast(m)}
-async function submitSync(f){
-  var E=f.elements,code=E['code'].value.trim(),p1=E['pass'].value,o,rp,tk;
-  formErr(f,'');
-  if(code){
-    try{var cc=await readConnCode(code,p1);o=cc.owner;rp=cc.repo;tk=cc.token}catch(e){formErr(f,syncMsg(e));return}
-  }else{
-    o=E['owner'].value.trim();rp=E['repo'].value.trim();tk=E['token'].value.trim();var p2=E['pass2'].value;
-    if(!/^[A-Za-z0-9-]{1,39}$/.test(o)){formErr(f,'Tên tài khoản GitHub không hợp lệ.');return}
-    if(!/^[A-Za-z0-9_.-]{1,100}$/.test(rp)){formErr(f,'Tên kho không hợp lệ.');return}
-    if(tk.length<20){formErr(f,'Token quá ngắn – hãy dán lại đủ token.');return}
-    if(p1.length<8){formErr(f,'Mật khẩu mã hoá tối thiểu 8 ký tự.');return}
-    if(p1!==p2){formErr(f,'Hai lần nhập mật khẩu không khớp.');return}
-  }
-  try{localStorage.setItem(SYNC_KEY,JSON.stringify({owner:o,repo:rp,token:tk,pass:p1}))}catch(e){formErr(f,'Không lưu được cấu hình trên thiết bị này.');return}
+function submitSync(f){
+  var E=f.elements,o=E['owner'].value.trim(),rp=E['repo'].value.trim(),tk=E['token'].value.trim(),p1=E['pass'].value,p2=E['pass2'].value;
+  if(!/^[A-Za-z0-9-]{1,39}$/.test(o)){toast('Tên tài khoản GitHub không hợp lệ.');return}
+  if(!/^[A-Za-z0-9_.-]{1,100}$/.test(rp)){toast('Tên kho không hợp lệ.');return}
+  if(tk.length<20){toast('Token quá ngắn – hãy dán lại đủ token.');return}
+  if(p1.length<8){toast('Mật khẩu mã hoá tối thiểu 8 ký tự.');return}
+  if(p1!==p2){toast('Hai lần nhập mật khẩu không khớp.');return}
+  try{localStorage.setItem(SYNC_KEY,JSON.stringify({owner:o,repo:rp,token:tk,pass:p1}))}catch(e){toast('Không lưu được cấu hình trên thiết bị này.');return}
   syncState.kind='idle';render();syncNow(true);
 }
 function syncCardHtml(){
@@ -912,8 +846,8 @@ function syncCardHtml(){
    +'<li><b>Dùng trên iPhone:</b> app cần có địa chỉ https. Tạo thêm một kho <b>public</b> (ví dụ <code>chitieu-app</code>), tải tệp này lên và đổi tên thành <code>index.html</code>. Vào kho → <b>Settings</b> → <b>Pages</b> → Source: <b>Deploy from a branch</b> → chọn nhánh <code>main</code>, thư mục <code>/(root)</code> → <b>Save</b>. Địa chỉ app là <code>https://TÊN-GITHUB.github.io/chitieu-app/</code>. Kho public này chỉ chứa chương trình, không chứa dữ liệu.</li>'
    +'<li>Mở địa chỉ đó bằng Safari → nút Chia sẻ → <b>Thêm vào Màn hình chính</b>.</li></ol>'
    +'<p class="note">Token và mật khẩu chỉ lưu trong trình duyệt của từng máy, không có trong tệp sao lưu JSON. Mọi app dưới cùng địa chỉ <code>TÊN-GITHUB.github.io</code> dùng chung vùng lưu trữ của trình duyệt.</p></details>';
-  if(c)return '<div class="card"><h2>☁️ Đồng bộ qua GitHub (đã mã hoá)</h2><p class="note">Đã kết nối kho <b>'+esc(c.owner)+'/'+esc(c.repo)+'</b>. Dữ liệu được mã hoá bằng mật khẩu trước khi gửi lên; GitHub chỉ thấy dữ liệu không đọc được. App tự đồng bộ khi mở và sau mỗi thay đổi.</p><p id="syncstatus" class="'+(syncState.kind==='err'?'err':'note')+'">'+esc(syncText())+'</p><div class="actions"><button class="btn pri" data-act="sync-now">🔄 Đồng bộ ngay</button><button class="btn" data-act="conn-copy">🔗 Sao chép mã kết nối</button><button class="btn dng" data-act="sync-off">Ngắt kết nối</button></div><p class="note" id="appver">Phiên bản app: '+APP_VER+'</p>'+guide+'</div>';
-  return '<div class="card"><h2>☁️ Đồng bộ qua GitHub (đã mã hoá)</h2><p class="note">Tự đồng bộ giữa laptop và iPhone. Dữ liệu được mã hoá bằng mật khẩu của thầy trước khi gửi lên kho riêng tư.</p><form id="syncform" autocomplete="off"><div class="fld"><label>Mã kết nối (nếu có: dán vào đây, chỉ cần nhập mật khẩu bên dưới, bỏ trống các ô còn lại)</label><textarea name="code" rows="3" autocapitalize="none" spellcheck="false" placeholder="SE1.…" style="width:100%"></textarea></div><div class="fld cx"><label>Tên tài khoản GitHub</label><input name="owner" maxlength="39" autocapitalize="none"></div><div class="fld cx"><label>Tên kho dữ liệu (riêng tư)</label><input name="repo" maxlength="100" autocapitalize="none" placeholder="chitieu-data"></div><div class="fld cx"><label>Token (fine-grained, quyền Contents: Read and write)</label><input name="token" type="password" autocapitalize="none"></div><div class="fld"><label>Mật khẩu mã hoá (tối thiểu 8 ký tự)</label><input name="pass" type="password"></div><div class="fld cx"><label>Nhập lại mật khẩu mã hoá</label><input name="pass2" type="password"></div><p id="syncerr" class="err"></p><button class="btn pri" type="submit">Lưu và đồng bộ</button></form><p class="note" id="appver">Phiên bản app: '+APP_VER+'</p>'+guide+'</div>';
+  if(c)return '<div class="card"><h2>☁️ Đồng bộ qua GitHub (đã mã hoá)</h2><p class="note">Đã kết nối kho <b>'+esc(c.owner)+'/'+esc(c.repo)+'</b>. Dữ liệu được mã hoá bằng mật khẩu trước khi gửi lên; GitHub chỉ thấy dữ liệu không đọc được. App tự đồng bộ khi mở và sau mỗi thay đổi.</p><p id="syncstatus" class="'+(syncState.kind==='err'?'err':'note')+'">'+esc(syncText())+'</p><div class="actions"><button class="btn pri" data-act="sync-now">🔄 Đồng bộ ngay</button><button class="btn dng" data-act="sync-off">Ngắt kết nối</button></div>'+guide+'</div>';
+  return '<div class="card"><h2>☁️ Đồng bộ qua GitHub (đã mã hoá)</h2><p class="note">Tự đồng bộ giữa laptop và iPhone. Dữ liệu được mã hoá bằng mật khẩu của thầy trước khi gửi lên kho riêng tư.</p><form id="syncform" autocomplete="off"><div class="fld"><label>Tên tài khoản GitHub</label><input name="owner" maxlength="39" autocapitalize="none" required></div><div class="fld"><label>Tên kho dữ liệu (riêng tư)</label><input name="repo" maxlength="100" autocapitalize="none" placeholder="chitieu-data" required></div><div class="fld"><label>Token (fine-grained, quyền Contents: Read and write)</label><input name="token" type="password" autocapitalize="none" required></div><div class="fld"><label>Mật khẩu mã hoá (tối thiểu 8 ký tự)</label><input name="pass" type="password" required></div><div class="fld"><label>Nhập lại mật khẩu mã hoá</label><input name="pass2" type="password" required></div><button class="btn pri" type="submit">Lưu và đồng bộ</button></form>'+guide+'</div>';
 }
 
 /* ---------- sự kiện ---------- */
@@ -959,19 +893,12 @@ document.addEventListener('click',function(e){
       db.budgets[ui.month]={total:prev.total,cats:JSON.parse(JSON.stringify(prev.cats)),stamp:{t:nowT,c:stc}};
       save();render();toast('Đã chép ngân sách từ '+monthLabel(shiftMonth(ui.month,-1)));break;
     case 'backup-json':backupJson();break;
-    case 'backup-enc':encBackup();break;
     case 'restore-json':document.getElementById('restorefile').click();break;
     case 'export-csv':
       var all=el.getAttribute('data-scope')==='all',list=all?db.transactions:monthTx(ui.month);
       if(!list.length){toast('Không có giao dịch để xuất.');break}
       download('chi-tieu-'+(all?'tat-ca':ui.month)+'.csv',toCsv(list),'text/csv;charset=utf-8');break;
     case 'sync-now':syncNow(true);break;
-    case 'conn-copy':
-      makeConnCode().then(function(code){
-        var done=function(){toast('Đã chép mã kết nối. Dán sang máy khác, nhập mật khẩu mã hoá.')};
-        if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done,function(){prompt('Sao chép mã kết nối này:',code)});
-        else prompt('Sao chép mã kết nối này:',code);
-      }).catch(function(e){toast(syncMsg(e))});break;
     case 'sync-off':
       if(confirm('Ngắt kết nối GitHub trên máy này? Dữ liệu trên máy và trên GitHub vẫn giữ nguyên.')){try{localStorage.removeItem(SYNC_KEY)}catch(_){}syncState.kind='idle';render()}break;
     case 'merge-json':document.getElementById('mergefile').click();break;
@@ -1004,7 +931,7 @@ document.addEventListener('change',function(e){
   var el=e.target,b=el.getAttribute&&el.getAttribute('data-bind');
   if(el.id==='restorefile'||el.id==='mergefile'){
     var f=el.files&&el.files[0];if(!f)return;var merging=el.id==='mergefile';
-    var r=new FileReader();r.onload=async function(){var t=await backupTextFrom(String(r.result));if(t==null)return;if(merging)mergeFrom(t);else restoreFrom(t)};r.readAsText(f);el.value='';return;
+    var r=new FileReader();r.onload=function(){if(merging)mergeFrom(String(r.result));else restoreFrom(String(r.result))};r.readAsText(f);el.value='';return;
   }
   if(el.id==='f-cat'){var row=document.getElementById('newcatrow');if(row)row.classList.toggle('hidden',el.value!=='__new__');return}
   if(!b)return;
@@ -1024,13 +951,6 @@ document.addEventListener('change',function(e){
       else{var id=el.getAttribute('data-cat');if(v==null)delete db.budgets[m].cats[id];else db.budgets[m].cats[id]=v;db.budgets[m].stamp.c[id]=Date.now()}
       save();updateBudgetViews();break;
   }
-});
-document.addEventListener('input',function(e){
-  var el=e.target,f=el&&el.form;if(!f||f.id!=='syncform')return;
-  var code=f.elements['code'],v=(el.value||'').trim();
-  if(el!==code&&/^(SE1|MV1)\./.test(v)){code.value=v;el.value='';formErr(f,'')}
-  f.classList.toggle('hascode',!!code.value.trim());
-  var er=f.querySelector('#syncerr');if(er&&er.textContent&&!/^(SE1|MV1)\./.test(v))er.textContent='';
 });
 document.addEventListener('submit',function(e){
   e.preventDefault();var f=e.target;
@@ -1057,7 +977,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 if(syncCfg())setTimeout(function(){syncNow(false)},800);
 window.addEventListener('online',function(){if(syncCfg())syncNow(false)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&syncCfg()&&(!syncState.at||Date.now()-syncState.at>30000))syncNow(false)});
-window.SE={makeConnCode:makeConnCode,readConnCode:readConnCode,submitSync:submitSync,encBackup:encBackup,backupTextFrom:backupTextFrom,plainOf:plainOf,syncNow:syncNow,syncCfg:syncCfg,scheduleSync:scheduleSync,encryptDb:encryptDb,decryptDb:decryptDb,syncState:syncState,syncMsg:syncMsg,dataSig:dataSig,mergeDb:mergeDb,buildXlsx:buildXlsx,mergeFrom:mergeFrom,status:status,totals:totals,budgetOf:budgetOf,sanitize:sanitize,toCsv:toCsv,shiftMonth:shiftMonth,validDate:validDate,monthAgg:monthAgg,fmt:fmt,
+window.SE={syncNow:syncNow,syncCfg:syncCfg,scheduleSync:scheduleSync,encryptDb:encryptDb,decryptDb:decryptDb,syncState:syncState,syncMsg:syncMsg,dataSig:dataSig,mergeDb:mergeDb,buildXlsx:buildXlsx,mergeFrom:mergeFrom,status:status,totals:totals,budgetOf:budgetOf,sanitize:sanitize,toCsv:toCsv,shiftMonth:shiftMonth,validDate:validDate,monthAgg:monthAgg,fmt:fmt,
   get db(){return db},set db(v){db=v},ui:ui,render:render,filteredTx:filteredTx,KEY:KEY};
 </script>
 </body>

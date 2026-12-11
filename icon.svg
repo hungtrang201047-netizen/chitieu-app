@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+  <linearGradient id="bgG" x1="0.1" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#3FA7A6"/><stop offset=".55" stop-color="#238E96"/><stop offset="1" stop-color="#157083"/>
+  </linearGradient>
+  <linearGradient id="frontG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F8FAF9"/><stop offset="1" stop-color="#E2EBE8"/>
+  </linearGradient>
+  <linearGradient id="backG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F7FAF9"/><stop offset="1" stop-color="#DCE8E5"/>
+  </linearGradient>
+  <linearGradient id="coinG" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#FFC94A"/><stop offset="1" stop-color="#F29A1F"/>
+  </linearGradient>
+  <filter id="blur14" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="blur8" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="blur6" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect x="40" y="37" width="945" height="948" rx="230" fill="url(#bgG)"/><!-- nội dung biểu tượng (toạ độ 1024x1024) -->
+<g id="art">
+  <!-- bóng đổ nhẹ dưới ví -->
+  <ellipse cx="490" cy="838" rx="300" ry="26" fill="#0B4E5C" opacity=".28" filter="url(#blur14)"/>
+  <!-- mặt sau ví -->
+  <rect x="197" y="290" width="588" height="440" rx="48" fill="url(#backG)"/>
+  <rect x="226" y="318" width="534" height="70" rx="24" fill="#16707F"/>
+  <!-- đồng xu -->
+  <g id="coin">
+    <circle cx="471" cy="290" r="160" fill="url(#coinG)"/>
+    <circle cx="471" cy="290" r="124" fill="none" stroke="#FFD66B" stroke-width="7" opacity=".9"/>
+    <g fill="none" stroke="#B5651D" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M512 262 C506 236 430 232 430 272 C430 312 514 296 514 340 C514 382 432 376 426 346" stroke-width="27"/>
+      <path d="M471 214 V244 M471 338 V374" stroke-width="15"/>
+    </g>
+  </g>
+  <!-- thân ví phía trước -->
+  <rect x="195" y="368" width="582" height="454" rx="58" fill="url(#frontG)"/>
+  <path d="M236 376 H736" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <path d="M195 760 Q195 822 257 822 H715" fill="none" stroke="#C9D8D6" stroke-width="3" opacity=".6"/>
+  <!-- nắp khoá -->
+  <path d="M652 485 H797 Q815 485 815 503 V612 Q815 630 797 630 H652 A72.5 72.5 0 0 1 652 485 Z" fill="#0B4E5C" opacity=".30" transform="translate(0 10)" filter="url(#blur8)"/>
+  <path d="M652 485 H797 Q815 485 815 503 V612 Q815 630 797 630 H652 A72.5 72.5 0 0 1 652 485 Z" fill="url(#frontG)"/>
+  <path d="M652 489 H797" stroke="#FFFFFF" stroke-width="4" opacity=".9"/>
+  <circle cx="666" cy="557" r="19" fill="#17727F"/>
+  <!-- dấu tích -->
+  <path d="M640 715 L729 802 L868 660" fill="none" stroke="#0B4E5C" stroke-width="64" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 11)" filter="url(#blur8)"/>
+  <path d="M640 715 L729 802 L868 660" fill="none" stroke="#FFFFFF" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
